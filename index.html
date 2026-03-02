@@ -15,36 +15,30 @@
 <body>
 
 <div class="container">
-    <nav class="navbar navbar-light bg-light">
+    <nav class="navbar navbar-light bg-light flex-wrap">
         <a class="navbar-brand">Mini Ecommerce</a>
 
-        <form class="form-inline" id="formItem">
-            <input class="form-control mr-sm-2" 
+        <form class="form-inline my-2 my-lg-0" id="formItem">
+            <input class="form-control mr-sm-2 mb-2 mb-sm-0" 
                    type="search" 
                    placeholder="Search"  
                    id="keyword">
-            <button class="btn btn-outline-success" 
-                    type="submit">
+            <button class="btn btn-outline-success" type="submit">
                 Search
             </button>
         </form>
 
-        <button class="btn btn-primary" id="cart">
-            <i class="fas fa-shopping-cart"></i>(0)
+        <button class="btn btn-primary mt-2 mt-lg-0" id="cart">
+            <i class="fas fa-shopping-cart"></i> (<span id="cartCount">0</span>)
         </button>
     </nav>
 
-    <div class="row">
-        <div class="row col-md-12 mt-2" id="listBarang">
-        </div>
-    </div>
+    <div class="row mt-3" id="listBarang"></div>
 </div>
 
 
 <script>
-    // ==========================
-    // DATA BARANG
-    // ==========================
+
     var items = [
         ['001', 'Keyboard Logitek', 60000, 'Keyboard yang mantap untuk kantoran', 'logitek.jpg'], 
         ['002', 'Keyboard MSI', 300000, 'Keyboard gaming MSI mekanik', 'msi.jpg'],
@@ -55,30 +49,32 @@
     var listBarang = document.getElementById("listBarang")
     var formItem = document.getElementById("formItem")
     var keyword = document.getElementById("keyword")
-    var cart = document.getElementById("cart")
+    var cartCount = document.getElementById("cartCount")
 
     var jumlahCart = 0
 
+    function formatRupiah(angka){
+        return angka.toLocaleString("id-ID")
+    }
 
-    // ==========================
-    // FUNCTION TAMPILKAN BARANG
-    // ==========================
     function tampilkanBarang(data) {
         listBarang.innerHTML = ""
 
         for (var i = 0; i < data.length; i++) {
             listBarang.innerHTML += `
-                <div class="col-4 mt-2">
-                    <div class="card" style="width: 18rem;">
+                <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
                         <img src="${data[i][4]}" 
-                             class="card-img-top" 
-                             height="200px">
-                        <div class="card-body">
+                             class="card-img-top img-fluid"
+                             style="height:200px; object-fit:cover;">
+                        <div class="card-body d-flex flex-column">
                             <h5 class="card-title">${data[i][1]}</h5>
                             <p class="card-text">${data[i][3]}</p>
-                            <p class="card-text">Rp ${data[i][2]}</p>
+                            <p class="card-text font-weight-bold">
+                                Rp ${formatRupiah(data[i][2])}
+                            </p>
                             <a href="#" 
-                               class="btn btn-primary addCart">
+                               class="btn btn-primary mt-auto addCart">
                                Tambahkan ke keranjang
                             </a>
                         </div>
@@ -87,27 +83,20 @@
             `
         }
 
-        // EVENT ADD TO CART
         var tombolCart = document.getElementsByClassName("addCart")
         for (var j = 0; j < tombolCart.length; j++) {
             tombolCart[j].addEventListener("click", function(e) {
                 e.preventDefault()
                 jumlahCart++
-                cart.innerHTML = `<i class="fas fa-shopping-cart"></i>(${jumlahCart})`
+                cartCount.innerText = jumlahCart
             })
         }
     }
 
-
-    // ==========================
-    // RELEASE 0
-    // ==========================
+    // Load awal
     tampilkanBarang(items)
 
-
-    // ==========================
-    // RELEASE 1 (SEARCH)
-    // ==========================
+    // Search
     formItem.addEventListener("submit", function(event) {
         event.preventDefault()
 
@@ -120,7 +109,13 @@
             }
         }
 
-        tampilkanBarang(hasilFilter)
+        if(hasilFilter.length === 0){
+            listBarang.innerHTML = "<h5 class='text-danger'>Barang tidak ditemukan</h5>"
+        } else {
+            tampilkanBarang(hasilFilter)
+        }
+
+        keyword.value = ""
     })
 
 </script>
